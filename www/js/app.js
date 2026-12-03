@@ -56,7 +56,13 @@ const CLICK_ACTIONS = new Set([
   'open-import-modal',
   'parse-roster',
   'commit-import',
-  'close-import-modal'
+  'close-import-modal',
+  'open-paywall',
+  'close-paywall',
+  'purchase-pro',
+  'restore-purchases',
+  'load-sample',
+  'clear-sample'
 ]);
 
 /** touchend 直後の合成 click を無視するためのフラグ */
@@ -113,11 +119,36 @@ function runClickAction(target) {
       addChild();
       break;
     case 'generate':
-      if (target.dataset.rerun === '1') rerunCarpool(target);
-      else runPrimaryCarpool();
+      if (target.dataset.rerun === '1') {
+        rerunCarpool(target);
+        break;
+      }
+      if (typeof HaishaBilling !== 'undefined' && HaishaBilling.gateDispatch) {
+        HaishaBilling.gateDispatch(runPrimaryCarpool);
+      } else {
+        runPrimaryCarpool();
+      }
       break;
     case 'copy-result':
       copyResult();
+      break;
+    case 'open-paywall':
+      if (typeof HaishaBilling !== 'undefined') HaishaBilling.openPaywall();
+      break;
+    case 'close-paywall':
+      if (typeof HaishaBilling !== 'undefined') HaishaBilling.closePaywall();
+      break;
+    case 'purchase-pro':
+      if (typeof HaishaBilling !== 'undefined') HaishaBilling.purchasePro();
+      break;
+    case 'restore-purchases':
+      if (typeof HaishaBilling !== 'undefined') HaishaBilling.restorePurchases();
+      break;
+    case 'load-sample':
+      loadSampleTeam();
+      break;
+    case 'clear-sample':
+      clearSampleTeam();
       break;
     case 'reset-data':
       resetAllData();
@@ -450,6 +481,7 @@ function initApp() {
   updateStatusBar();
   if (typeof restoreDisplayedPlan === 'function') restoreDisplayedPlan(getActivePlanResult());
   maybeShowTutorialOnLaunch();
+  if (typeof HaishaBilling !== 'undefined' && HaishaBilling.start) HaishaBilling.start();
 }
 
 

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="くるまわり">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=20261109f">
+<link rel="stylesheet" href="css/style.css?v=20261203b">
 </head>
 <body>
 
@@ -22,6 +22,15 @@
     スポ少・部活の車出し＆配車自動作成
   </p>
 </header>
+
+<div id="welcomeCard" class="welcome-card" hidden>
+  <p class="welcome-lead">🎁 初回1回無料でお試しいただけます（2回目以降は無制限プラン ¥500・買い切り）</p>
+  <button type="button" class="btn btn-secondary" id="loadSampleBtn" data-action="load-sample" hidden>✨ サンプル名簿を入れて今すぐ試す（1タップ）</button>
+</div>
+<div id="sampleBadge" class="sample-badge" hidden>
+  <p class="sample-badge-label">🧪 サンプルデータでお試し中</p>
+  <button type="button" class="btn btn-outline" data-action="clear-sample">サンプルを消去して自分の名簿を作る</button>
+</div>
 
 <!-- リアルタイム状況バー -->
 <div class="status-bar" id="statusBar">
@@ -153,6 +162,7 @@
       <option value="pos_same">🗣️ ポジションを揃える（ミーティング・特訓）</option>
     </select>
   </div>
+  <p id="trialNote" class="trial-note" hidden>あと1回無料でお試しいただけます</p>
   <button type="button" class="btn btn-primary" data-action="generate">⚡ 配車を組む / 組み直す</button>
 </div>
 
@@ -181,6 +191,11 @@
   </button>
   <div class="panel-body">
     <p class="settings-hint">iOSでデータが消えたときや機種変更用に、全データをテキストで退避・復元できます。</p>
+    <div class="plan-box">
+      <p id="planStatus" class="plan-status" hidden></p>
+      <button type="button" class="btn btn-primary" id="openPaywallBtn" data-action="open-paywall">無制限プラン（買い切り）</button>
+      <button type="button" class="btn btn-outline" data-action="restore-purchases">購入を復元</button>
+    </div>
     <label class="setting-item">
       <span>出動回数の集計期間:</span>
       <select id="dispatchPeriodSelect" data-action="set-dispatch-period">
@@ -426,11 +441,33 @@
   </div>
 </div>
 
-<!-- 依存順: data → ui → carpool → app（この順を崩さない） -->
-<script src="js/data.js?v=20261109f"></script>
-<script src="js/ui.js?v=20261109f"></script>
-<script src="js/carpool.js?v=20261109f"></script>
-<script src="js/app.js?v=20261109f"></script>
+<!-- 無制限プラン（買い切り） -->
+<div class="modal-overlay" id="paywallModal" role="dialog" aria-modal="true" aria-labelledby="paywallTitle" aria-hidden="true">
+  <div class="modal-box paywall-box">
+    <h3 id="paywallTitle">無制限プラン（買い切り）</h3>
+    <p class="paywall-lead">1回のお支払いで、卒団までずっと使い放題！</p>
+    <ul class="paywall-points">
+      <li>配車表の自動作成・LINE共有が回数無制限</li>
+      <li>月額課金・追加料金は一切なし（完全買い切り）</li>
+      <li>広告なし・個人情報はスマホ内だけに安全保存</li>
+    </ul>
+    <button type="button" class="btn btn-primary" id="purchaseProBtn" data-action="purchase-pro">無制限プランを購入する（¥500）</button>
+    <button type="button" class="btn btn-outline paywall-restore" data-action="restore-purchases">以前購入した方はこちら（購入を復元）</button>
+    <div class="paywall-legal">
+      <a href="terms.html">利用規約</a>
+      <span aria-hidden="true">|</span>
+      <a href="privacy.html">プライバシーポリシー</a>
+    </div>
+    <button type="button" class="paywall-close" data-action="close-paywall">閉じる</button>
+  </div>
+</div>
+
+<!-- 依存順: data → ui → carpool → billing → app（この順を崩さない） -->
+<script src="js/data.js?v=20261203b"></script>
+<script src="js/ui.js?v=20261203b"></script>
+<script src="js/carpool.js?v=20261203b"></script>
+<script src="js/billing.js?v=20261203b"></script>
+<script src="js/app.js?v=20261203b"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

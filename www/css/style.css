@@ -1147,6 +1147,25 @@ input[type="text"], input[type="number"], select { padding: 6px 7px; border: 1px
   display: flex;
   pointer-events: auto;
 }
+.trial-note { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #166534; text-align: center; }
+.trial-note[hidden] { display: none !important; }
+.welcome-card { margin: 8px 12px 0; padding: 12px 14px; border: 1px solid #bbf7d0; border-radius: 12px; background: #f0fdf4; }
+.welcome-card[hidden], .sample-badge[hidden], #loadSampleBtn[hidden] { display: none !important; }
+.welcome-lead { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.55; color: #166534; }
+.welcome-card .btn { margin-top: 10px; }
+.sample-badge { margin: 8px 12px 0; padding: 12px 14px; border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; }
+.sample-badge-label { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #92400e; text-align: center; }
+.plan-box { margin: 0 0 12px; }
+.plan-status { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #166534; }
+.plan-status[hidden] { display: none !important; }
+.paywall-box { max-width: 420px; max-height: 85vh; overflow-y: auto; }
+.paywall-lead { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #1e3a8a; line-height: 1.5; }
+.paywall-points { margin: 0 0 12px; padding-left: 1.2em; font-size: 13px; line-height: 1.55; color: #334155; }
+.paywall-points li { margin-bottom: 4px; }
+.paywall-restore { margin-top: 8px; }
+.paywall-legal { display: flex; justify-content: center; gap: 8px; margin-top: 12px; font-size: 12px; }
+.paywall-legal a { color: #2563eb; }
+.paywall-close { display: block; width: 100%; margin-top: 8px; padding: 8px; border: none; background: transparent; color: #64748b; font-size: 13px; cursor: pointer; }
 .modal-box { background: white; width: 100%; max-width: 320px; border-radius: 12px; padding: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
 .modal-box h3 { margin-top: 0; font-size: 16px; color: #1e3a8a; margin-bottom: 12px; }
 .modal-field { margin-bottom: 10px; }

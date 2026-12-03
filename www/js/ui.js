@@ -1397,6 +1397,7 @@ function deleteCar(id) {
     renderCars();
     renderChildren();
     updateStatusBar();
+    noteRosterEdited();
   }
 }
 
@@ -1406,6 +1407,7 @@ function deleteChild(id) {
     children = children.filter(x => x.id !== id);
     saveData();
     refreshLists();
+    noteRosterEdited();
   }
 }
 
@@ -1461,6 +1463,7 @@ function saveEditChild() {
 
     saveData();
     refreshLists();
+    noteRosterEdited();
   }
   closeEditModal();
 }
@@ -1491,6 +1494,7 @@ function addCar() {
     renderCars();
     saveData();
     updateStatusBar();
+    noteRosterEdited();
     nameInput.value = '';
     capInput.value = '3';
   } else {
@@ -1528,6 +1532,7 @@ function addChild() {
     }));
     saveData();
     refreshLists();
+    noteRosterEdited();
     nameInput.value = '';
     parentSelect.value = '';
     motionInput.checked = false;

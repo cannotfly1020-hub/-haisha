@@ -757,4 +757,74 @@ test('空き席表示: 稼働中の車と全体合計に残り席を出し、個
   assert.ok(fullHtml.includes('result-seat-summary is-short'), '0席は警告色');
 });
 
+// -------------------------------------------------------------
+// テスト23: 初期有料版の既存データは永久アンロックする
+// -------------------------------------------------------------
+test('既存ユーザー保護: 保存済みの名簿や配車履歴がある端末は永久アンロックし、空の端末はアンロックしないこと', () => {
+  const drop = [];
+  for (let i = 0; i < localStorage.length; i++) drop.push(localStorage.key(i));
+  drop.forEach((key) => {
+    if (!key) return;
+    if (key.indexOf('cp_') === 0 || key.indexOf('kurumawari_') === 0) localStorage.removeItem(key);
+  });
+
+  grantLegacyProIfExistingData();
+  assert.strictEqual(localStorage.getItem('kurumawari_legacy_pro_unlocked'), null, '空の端末はアンロックしない');
+  assert.strictEqual(localStorage.getItem('kurumawari_legacy_checked'), 'true', '空の端末も判定済みにする');
+
+  localStorage.removeItem('kurumawari_legacy_checked');
+  localStorage.setItem('cp_children', JSON.stringify([{ id: 1, name: '既存選手' }]));
+  grantLegacyProIfExistingData();
+  assert.strictEqual(localStorage.getItem('kurumawari_legacy_pro_unlocked'), 'true', '名簿がある端末は永久アンロック');
+
+  localStorage.removeItem('kurumawari_legacy_checked');
+  localStorage.removeItem('kurumawari_legacy_pro_unlocked');
+  localStorage.removeItem('cp_children');
+  localStorage.setItem('cp_session_2026-10-24', JSON.stringify({ date: '2026-10-24', result: { assignments: {} } }));
+  grantLegacyProIfExistingData();
+  assert.strictEqual(localStorage.getItem('kurumawari_legacy_pro_unlocked'), 'true', '配車履歴がある端末も永久アンロック');
+});
+
+// -------------------------------------------------------------
+// テスト24: サンプル名簿は何度でも試せて、自分の名簿にしたら本番枠に戻る
+// -------------------------------------------------------------
+test('サンプル名簿: 入れるとサンプルモードになり、選手を変えた時点で本番の1回枠に戻ること', () => {
+  const prevCars = cars.slice();
+  const prevChildren = children.slice();
+  const prevAvoid = localStorage.getItem('cp_avoid_pairs');
+  localStorage.removeItem('kurumawari_is_sample_mode');
+  cars = [{ name: '佐藤号' }, { name: '鈴木号' }, { name: '田中号' }];
+  children = [
+    { name: 'ゆうと' },
+    { name: 'そうた' },
+    { name: 'れん' },
+    { name: 'はると' },
+    { name: 'こうき' },
+    { name: '大和' }
+  ];
+  assert.strictEqual(rosterIsUnregistered(), true, '最初から入っている見本名簿は未登録とみなす');
+  cars = [];
+  children = [];
+  assert.strictEqual(rosterIsUnregistered(), true, '選手も車両も無いときは未登録');
+  loadSampleTeam();
+  assert.strictEqual(localStorage.getItem('kurumawari_is_sample_mode'), 'true', 'サンプル中フラグ');
+  assert.strictEqual(children.length, 10, '選手10名');
+  assert.strictEqual(cars.length, 3, '車両3台');
+  assert.strictEqual(children.filter((child) => child.motionSick).length, 1, '車酔い配慮1名');
+  assert.ok(children.some((child) => child.companions.some((item) => item.label === '兄')), '兄弟同乗');
+  const pairs = JSON.parse(localStorage.getItem('cp_avoid_pairs') || '[]');
+  assert.strictEqual(pairs.length, 1, '同乗配慮が1組');
+  assert.strictEqual(rosterIsUnregistered(), false, 'サンプル中は未登録ボタンを出さない');
+
+  noteRosterEdited();
+  assert.strictEqual(localStorage.getItem('kurumawari_is_sample_mode'), null, '名簿を変えるとサンプルモードが終わる');
+  assert.strictEqual(children.length, 10, '編集だけではサンプル名簿を消さない');
+
+  cars = prevCars;
+  children = prevChildren;
+  if (prevAvoid == null) localStorage.removeItem('cp_avoid_pairs');
+  else localStorage.setItem('cp_avoid_pairs', prevAvoid);
+  localStorage.removeItem('kurumawari_is_sample_mode');
+});
+
 console.log(`\n🎉 すべてのテストに合格しました！（${passCount} 件成功）\n`);

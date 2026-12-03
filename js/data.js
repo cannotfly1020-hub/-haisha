@@ -605,6 +605,7 @@ function addAvoidPair(idA, idB) {
   if (!exists) {
     pairs.push([idA, idB]);
     saveAvoidPairs(pairs);
+    noteRosterEdited();
   }
 }
 
@@ -612,6 +613,7 @@ function removeAvoidPair(index) {
   const pairs = getAvoidPairs();
   pairs.splice(index, 1);
   saveAvoidPairs(pairs);
+  noteRosterEdited();
 }
 
 function isAvoidPair(kidA, kidB) {
@@ -692,6 +694,7 @@ function renameCar(carId, newName) {
 
   renameCarCascade(car, oldName, trimmed);
   saveData();
+  noteRosterEdited();
   return true;
 }
 
@@ -1262,7 +1265,142 @@ function setActivePlanDate(value) {
   goToPlanDate(value);
 }
 
+function storageValueHasData(raw) {
+  if (raw == null) return false;
+  const text = String(raw).trim();
+  return text !== '' && text !== 'null' && text !== '[]' && text !== '{}';
+}
+
+function hasExistingProductData() {
+  try {
+    const named = ['cp_cars', 'cp_children', 'cp_plan_sessions', 'cp_day_slots', 'cp_avoid_pairs'];
+    for (let i = 0; i < named.length; i++) {
+      if (storageValueHasData(localStorage.getItem(named[i]))) return true;
+    }
+    const total = localStorage.length || 0;
+    for (let i = 0; i < total; i++) {
+      const key = localStorage.key(i);
+      if (key && key.indexOf('cp_session_') === 0 && storageValueHasData(localStorage.getItem(key))) return true;
+    }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+
+function grantLegacyProIfExistingData() {
+  try {
+    if (localStorage.getItem('kurumawari_legacy_checked') === 'true') return;
+    if (hasExistingProductData()) localStorage.setItem('kurumawari_legacy_pro_unlocked', 'true');
+    localStorage.setItem('kurumawari_legacy_checked', 'true');
+  } catch (e) { /* ignore */ }
+}
+
+const SAMPLE_MODE_KEY = 'kurumawari_is_sample_mode';
+
+function isSampleMode() {
+  try {
+    return localStorage.getItem(SAMPLE_MODE_KEY) === 'true';
+  } catch (e) {
+    return false;
+  }
+}
+
+function setSampleMode(on) {
+  try {
+    if (on) localStorage.setItem(SAMPLE_MODE_KEY, 'true');
+    else localStorage.removeItem(SAMPLE_MODE_KEY);
+  } catch (e) { /* ignore */ }
+}
+
+function noteRosterEdited() {
+  if (isSampleMode()) setSampleMode(false);
+  if (typeof HaishaBilling !== 'undefined' && HaishaBilling.refreshWelcome) HaishaBilling.refreshWelcome();
+}
+
+function namedRosterCount(list) {
+  return (list || []).filter((item) => item && String(item.name || '').trim() !== '').length;
+}
+
+function isFactoryRoster() {
+  const starterCars = createDefaultCars().map((car) => car.name).join('\n');
+  const starterKids = createDefaultChildren().map((child) => child.name).join('\n');
+  const currentCars = (typeof cars !== 'undefined' ? cars : []).map((car) => car && car.name).join('\n');
+  const currentKids = (typeof children !== 'undefined' ? children : []).map((child) => child && child.name).join('\n');
+  return currentCars === starterCars && currentKids === starterKids;
+}
+
+function rosterIsUnregistered() {
+  if (isSampleMode()) return false;
+  if (namedRosterCount(cars) === 0 && namedRosterCount(children) === 0) return true;
+  return isFactoryRoster();
+}
+
+function createSampleRoster() {
+  const carsOut = [
+    { id: 9201, name: '青木号', capacity: 5, active: true, companions: [], isEquipmentCar: false, driverRole: '父', dayMode: 'normal' },
+    { id: 9202, name: '田村号', capacity: 4, active: true, companions: [], isEquipmentCar: false, driverRole: '母', dayMode: 'normal' },
+    { id: 9203, name: '森号', capacity: 4, active: true, companions: [], isEquipmentCar: false, driverRole: '父', dayMode: 'normal' }
+  ];
+  const childrenOut = [
+    { id: 9101, name: '青木 そうた', grade: 6, pos: '捕手', parentCar: '青木号', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} },
+    { id: 9102, name: '青木 けんと', grade: 3, pos: '外野', parentCar: '青木号', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [{ id: 'sample-kyodai', label: '兄' }], lastCar: '', rideHistory: {} },
+    { id: 9103, name: '田村 はると', grade: 5, pos: '内野', parentCar: '田村号', fixedCar: '', motionSick: true, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} },
+    { id: 9104, name: '田村 りく', grade: 2, pos: '未定', parentCar: '田村号', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} },
+    { id: 9105, name: '森 ゆうと', grade: 6, pos: '投手', parentCar: '森号', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} },
+    { id: 9106, name: '森 大和', grade: 4, pos: '外野', parentCar: '森号', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} },
+    { id: 9107, name: '小林 れん', grade: 5, pos: '内野', parentCar: '', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} },
+    { id: 9108, name: '小林 こうき', grade: 4, pos: '外野', parentCar: '', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} },
+    { id: 9109, name: '藤田 しゅん', grade: 3, pos: '捕手', parentCar: '', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} },
+    { id: 9110, name: '伊藤 みなと', grade: 1, pos: '未定', parentCar: '', fixedCar: '', motionSick: false, active: true, meetOnSite: false, dayMode: 'normal', companions: [], lastCar: '', rideHistory: {} }
+  ];
+  return {
+    cars: carsOut,
+    children: childrenOut,
+    avoidPairs: [[9107, 9109]]
+  };
+}
+
+function clearShownPlan() {
+  currentAssignments = null;
+  lastGeneratedPlan = '';
+  if (typeof markPlanResultCleared === 'function') markPlanResultCleared();
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  const resultCard = document.getElementById('resultCard');
+  if (resultCard) resultCard.style.display = 'none';
+  const resultText = document.getElementById('resultText');
+  if (resultText) resultText.textContent = '';
+}
+
+function refreshRosterScreen() {
+  saveData();
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  if (typeof renderCars === 'function') renderCars();
+  if (typeof renderChildren === 'function') renderChildren();
+  if (typeof updateStatusBar === 'function') updateStatusBar();
+  if (typeof HaishaBilling !== 'undefined' && HaishaBilling.refreshWelcome) HaishaBilling.refreshWelcome();
+}
+
+function loadSampleTeam() {
+  const sample = createSampleRoster();
+  cars = sample.cars.map(normalizeCar);
+  children = sample.children.map(normalizeChild);
+  saveAvoidPairs(sample.avoidPairs);
+  setSampleMode(true);
+  clearShownPlan();
+  refreshRosterScreen();
+}
+
+function clearSampleTeam() {
+  if (typeof confirm === 'function' && !confirm('サンプルの選手・車両・配慮を消して、空の名簿に戻しますか？')) return;
+  cars = [];
+  children = [];
+  saveAvoidPairs([]);
+  setSampleMode(false);
+  clearShownPlan();
+  refreshRosterScreen();
+}
+
 function loadData() {
+  grantLegacyProIfExistingData();
   try {
     const loadedCars = JSON.parse(localStorage.getItem('cp_cars')) || createDefaultCars();
     cars = loadedCars.map(normalizeCar);
@@ -1597,6 +1735,7 @@ function restoreBackupData(text) {
   }
 
   if (typeof alert === 'function') alert('データを正常に復元しました');
+  noteRosterEdited();
   return true;
 }
 
@@ -1618,6 +1757,7 @@ function promoteAllGrades() {
     renderCars();
     renderChildren();
     updateStatusBar();
+    noteRosterEdited();
   }
 }
 
@@ -1752,6 +1892,7 @@ function importRosterData(parsedData, mode) {
     addedChildren += 1;
   });
   saveData();
+  if (addedChildren > 0 || carsToAdd.length > 0 || mode === 'replace') noteRosterEdited();
   return { addedChildren: addedChildren, addedCars: carsToAdd.length };
 }
 
@@ -1917,6 +2058,14 @@ function importRosterData(parsedData, mode) {
   global.autoFixedLabel = autoFixedLabel;
   global.getAttendMode = getAttendMode;
   global.setAttendMode = setAttendMode;
+  global.hasExistingProductData = hasExistingProductData;
+  global.grantLegacyProIfExistingData = grantLegacyProIfExistingData;
+  global.isSampleMode = isSampleMode;
+  global.rosterIsUnregistered = rosterIsUnregistered;
+  global.createSampleRoster = createSampleRoster;
+  global.loadSampleTeam = loadSampleTeam;
+  global.clearSampleTeam = clearSampleTeam;
+  global.noteRosterEdited = noteRosterEdited;
   global.applyChildDaily = applyChildDaily;
   global.applyCarDaily = applyCarDaily;
   global.getFixedRidersForCar = getFixedRidersForCar;

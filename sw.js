@@ -1,5 +1,5 @@
 /* 少年野球 配車ヘルパー — Cache First Service Worker */
-const CACHE_NAME = 'haisha-cache-v20261109f';
+const CACHE_NAME = 'haisha-cache-v20261203b';
 
 const PRECACHE_URLS = [
   './',
@@ -10,16 +10,18 @@ const PRECACHE_URLS = [
   './js/data.js',
   './js/ui.js',
   './js/carpool.js',
+  './js/billing.js',
   './js/app.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   // index.html が参照するキャッシュバスター付き URL も事前格納
-  './css/style.css?v=20261109f',
-  './js/data.js?v=20261109f',
-  './js/ui.js?v=20261109f',
-  './js/carpool.js?v=20261109f',
-  './js/app.js?v=20261109f'
+  './css/style.css?v=20261203b',
+  './js/data.js?v=20261203b',
+  './js/ui.js?v=20261203b',
+  './js/carpool.js?v=20261203b',
+  './js/billing.js?v=20261203b',
+  './js/app.js?v=20261203b'
 ];
 
 self.addEventListener('install', (event) => {
